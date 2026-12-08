@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - deployments/product-deployment.yaml
+  - deployments/inventory-deployment.yaml
+  - deployments/notification-deployment.yaml
+  - deployments/order-deployment.yaml
+  - services/product-service.yaml
+  - services/inventory-service.yaml
+  - services/notification-service.yaml
+  - services/order-service.yaml
