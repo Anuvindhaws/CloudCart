@@ -19,19 +19,67 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Download source code and complete Git history
+      # Step 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # Step 2: Scan Git history for exposed secrets
+      # Step 2: Detect exposed secrets
       - name: Run Gitleaks secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Step 3: Configure Python
+      # Step 3: Build all four Docker images
+      - name: Build CloudCart Docker images
+        run: docker compose build
+
+      # Step 4: Scan Product Service image
+      - name: Scan Product Service with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cloudcart-product-service:latest
+          format: table
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # Step 5: Scan Inventory Service image
+      - name: Scan Inventory Service with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cloudcart-inventory-service:latest
+          format: table
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # Step 6: Scan Order Service image
+      - name: Scan Order Service with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cloudcart-order-service:latest
+          format: table
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # Step 7: Scan Notification Service image
+      - name: Scan Notification Service with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cloudcart-notification-service:latest
+          format: table
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # Step 8: Configure Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -41,30 +89,30 @@ jobs:
             requirements-dev.txt
             services/*/requirements.txt
 
-      # Step 4: Install development dependencies
+      # Step 9: Install development dependencies
       - name: Install development dependencies
         run: python -m pip install -r requirements-dev.txt
 
-      # Step 5: Install all microservice dependencies
+      # Step 10: Install service dependencies
       - name: Install service dependencies
         run: |
           for file in services/*/requirements.txt; do
             python -m pip install -r "$file"
           done
 
-      # Step 6: Check code quality
+      # Step 11: Run Ruff
       - name: Run Ruff
         run: ruff check services tests
 
-      # Step 7: Scan Python code for security issues
+      # Step 12: Run Bandit
       - name: Run Bandit
         run: python -m bandit -r services -ll
 
-      # Step 8: Audit development dependencies
+      # Step 13: Audit development dependencies
       - name: Audit development dependencies
         run: python -m pip_audit -r requirements-dev.txt
 
-      # Step 9: Audit all microservice dependencies
+      # Step 14: Audit all service dependencies
       - name: Audit service dependencies
         run: |
           for file in services/*/requirements.txt; do
@@ -72,7 +120,7 @@ jobs:
             python -m pip_audit -r "$file"
           done
 
-      # Step 10: Run application tests
+      # Step 15: Run application tests
       - name: Run application tests
         env:
           PYTHONPATH: .
