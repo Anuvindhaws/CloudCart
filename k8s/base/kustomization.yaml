@@ -10,4 +10,5 @@ resources:
   - services/product-service.yaml
   - services/inventory-service.yaml
   - services/notification-service.yaml
+  - configmaps/cloudcart-config.yaml
   - services/order-service.yaml

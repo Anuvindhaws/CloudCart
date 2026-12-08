@@ -1,4 +1,5 @@
-﻿apiVersion: apps/v1
+﻿
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: order-service
@@ -19,11 +20,14 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: cloudcart-config
           env:
             - name: INVENTORY_URL
-              value: "http://inventory-service:8000"
+              value: http://inventory-service:8000
             - name: NOTIFICATION_URL
-              value: "http://notification-service:8000"
+              value: http://notification-service:8000
           resources:
             requests:
               cpu: 100m
