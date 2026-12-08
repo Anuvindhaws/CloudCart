@@ -125,3 +125,31 @@ jobs:
         env:
           PYTHONPATH: .
         run: python -m pytest -v
+
+  # Kubernetes manifest validation
+  kubernetes-manifest-validation:
+    name: Kubernetes Manifest Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout source code
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      # Step 2: Install kubectl
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: latest
+
+      # Step 3: Validate Testing overlay
+      - name: Validate Testing environment
+        run: kubectl kustomize k8s/overlays/testing
+
+      # Step 4: Validate Staging overlay
+      - name: Validate Staging environment
+        run: kubectl kustomize k8s/overlays/staging
+
+      # Step 5: Validate Production overlay
+      - name: Validate Production environment
+        run: kubectl kustomize k8s/overlays/production
