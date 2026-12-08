@@ -1,0 +1,54 @@
+
+name: CloudCart CI - DevSecOps
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-security:
+    name: Code Quality and Security
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            services/*/requirements.txt
+
+      - name: Install development dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Install service dependencies
+        run: |
+          for file in services/*/requirements.txt; do
+            python -m pip install -r "$file"
+          done
+
+      - name: Run Ruff
+        run: ruff check services tests
+
+      - name: Run Bandit
+        run: python -m bandit -r services -ll
+
+      - name: Run pip-audit
+        run: python -m pip_audit -r requirements-dev.txt
+
+      - name: Run application tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -v
