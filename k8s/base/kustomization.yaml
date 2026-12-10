@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - namespace.yaml
+  - configmaps/cloudcart-config.yaml
   - deployments/product-deployment.yaml
   - deployments/inventory-deployment.yaml
   - deployments/notification-deployment.yaml
@@ -10,5 +11,5 @@ resources:
   - services/product-service.yaml
   - services/inventory-service.yaml
   - services/notification-service.yaml
-  - configmaps/cloudcart-config.yaml
   - services/order-service.yaml
+  - autoscaling/hpa.yaml
